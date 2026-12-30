@@ -30,9 +30,10 @@ def parse_log():
         with LOG.open(encoding="utf-8",errors="replace") as f:
             for line in f:
                 m=re.search(r'(?P<date>\d{1,2}-[A-Za-z]{3}-\d{4}\s+\d{2}:\d{2}:\d{2}(?:\.\d+)?)\s+client\s+@\S+\s+(?P<ip>[^#\s]+)#\d+.*?:\s+query:\s+\S+\s+\S+\s+(?P<type>\S+)',line)
+                m=re.search(r'(?P<date>\d{2}-[A-Za-z]{3}-\d{4}\s+\d{2}:\d{2}:\d{2}(?:\.\d+)?)\s+.*?\bclient\s+@\S+\s+(?P<ip>[^#\s]+)#\d+.*?\bquery:\s+\S+\s+IN\s+(?P<type>\S+)',line)
                 if not m: continue
                 total+=1; types[m.group("type").upper()]+=1; last=m.group("date")
-                try: ts=datetime.strptime(m.group("date").split(".")[0],"%d-%b-%Y %H:%M:%S").replace(tzinfo=timezone.utc).timestamp()
+                try: ts=datetime.strptime(m.group("date").split(".")[0],"%d-%b-%Y %H:%M:%S").timestamp()
                 except ValueError: continue
                 if ts>=cutoff:
                     clients[m.group("ip").strip("[]")]+=1; recent.append(ts)
