@@ -29,7 +29,7 @@ def parse_log():
         cutoff=time.time()-WINDOW*60
         with LOG.open(encoding="utf-8",errors="replace") as f:
             for line in f:
-                m=re.search(r'(?P<date>\\d{1,2}-[A-Za-z]{3}-\\d{4}\\s+\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?)\\s+client\\s+@\\S+\\s+(?P<ip>[^#\\s]+)#\\d+.*?:\\s+query:\\s+\\S+\\s+\\S+\\s+(?P<type>\\S+)',line)
+                m=re.search(r'(?P<date>\d{1,2}-[A-Za-z]{3}-\d{4}\s+\d{2}:\d{2}:\d{2}(?:\.\d+)?)\s+client\s+@\S+\s+(?P<ip>[^#\s]+)#\d+.*?:\s+query:\s+\S+\s+\S+\s+(?P<type>\S+)',line)
                 if not m: continue
                 total+=1; types[m.group("type").upper()]+=1; last=m.group("date")
                 try: ts=datetime.strptime(m.group("date").split(".")[0],"%d-%b-%Y %H:%M:%S").replace(tzinfo=timezone.utc).timestamp()
@@ -47,7 +47,7 @@ def read_stats():
         for line in STATS.read_text(errors="replace").splitlines():
             if line.startswith("++") and line.endswith("++"):
                 section=line.strip("+ ").strip() or "default"; data.setdefault(section,{})
-            m=re.match(r"\\s*(.+?)\\s+(\\d+)\\s*$",line)
+            m=re.match(r"\s*(.+?)\s+(\d+)\s*$",line)
             if m: data.setdefault(section,{})[m.group(1).strip()]=int(m.group(2))
         return data,None
     except Exception as e: return data,str(e)
@@ -60,7 +60,7 @@ def find_stat(data, terms):
 
 def port(proto):
     out,err=run(["ss","-H","-ln",proto])
-    return "unknown" if out is None else ("listening" if re.search(r":53(?:\\s|$)",out) else "not listening")
+    return "unknown" if out is None else ("listening" if re.search(r":53(?:\s|$)",out) else "not listening")
 
 def snapshot():
     state,serr=run(["systemctl","is-active","named"])
