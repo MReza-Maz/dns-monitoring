@@ -41,22 +41,31 @@ def parse_log():
     except Exception as e: return clients,types,total,recent,last,str(e)
 
 def read_stats():
-    data={}
-    if not STATS.exists(): return data,f"Statistics file not found: {STATS}. Run rndc stats and verify path."
-    section="default"
+    data = {}
+    if not STATS.exists():
+        return data, f"Statistics file not found: {STATS}"
+    section = "default"
     try:
         for line in STATS.read_text(errors="replace").splitlines():
             if line.startswith("++") and line.endswith("++"):
-                section=line.strip("+ ").strip() or "default"; data.setdefault(section,{})
-            m=re.match(r"\s*(.+?)\s+(\d+)\s*$",line)
-            if m: data.setdefault(section,{})[m.group(1).strip()]=int(m.group(2))
-        return data,None
-    except Exception as e: return data,str(e)
+                section = line.strip("+ ").strip() or "default"
+                data.setdefault(section, {})
+                continue
+            m = re.match(r"^\s*(\d+)\s+(.+?)\s*$", line)
+            if m:
+                value = int(m.group(1))
+                key = m.group(2).strip()
+                data.setdefault(section, {})[key] = value
+        return data, None
+    except Exception as e:
+        return data, str(e)
 
-def find_stat(data, terms):
-    for section in data.values():
-        for k,v in section.items():
-            if all(t in k.lower() for t in terms): return v
+def find_stat(data, terms, section=None):
+    sections = [section] if section else data.keys()
+    for sec in sections:
+        for key, value in data.get(sec, {}).items():
+            if all(t.lower() in key.lower() for t in terms):
+                return value
     return None
 
 def port(proto):
@@ -75,10 +84,15 @@ def snapshot():
         "client_window_minutes":WINDOW,"last_query":last,
         "types":[{"type":k,"count":v} for k,v in types.most_common()],
         "clients":[{"ip":k,"queries":v} for k,v in clients.most_common(100)]},
-      "statistics":{"recursive_clients":find_stat(stats,["recursive","clients"]),
-        "success_responses":find_stat(stats,["responses","success"]),"nxrrset":find_stat(stats,["nxrrset"]),
-        "nxdomain":find_stat(stats,["nxdomain"]),"servfail":find_stat(stats,["servfail"]),
-        "cache_hits":find_stat(stats,["cache","hits"]),"cache_misses":find_stat(stats,["cache","misses"])},
+      "statistics": {
+          "recursive_clients": find_stat(stats, ["recursive", "clients"]),
+          "success_responses": find_stat(stats, ["responses", "success"]),
+          "nxrrset": find_stat(stats, ["nxrrset"]),
+          "nxdomain": find_stat(stats, ["nxdomain"]),
+          "servfail": find_stat(stats, ["servfail"]),
+          "cache_hits": find_stat(stats, ["cache", "hits"], "Cache Statistics"),
+          "cache_misses": find_stat(stats, ["cache", "misses"], "Cache Statistics")
+      },
       "errors":{"service":serr,"query_log":lerr,"stats":sterr}}
 
 class H(BaseHTTPRequestHandler):
