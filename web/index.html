@@ -1,0 +1,13 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BIND DNS Monitor</title><link rel="stylesheet" href="/style.css"></head><body><main class="page">
+<header class="top"><div><p class="eyebrow">INFRASTRUCTURE MONITORING</p><h1>BIND DNS Monitor</h1><p class="muted">DNS service health, query activity and client statistics</p></div><div class="refresh"><i></i><span id="updated">Loading…</span></div></header>
+<section class="cards">
+<article class="card"><p class="label">NAMED SERVICE</p><div class="metric" id="service">—</div><p class="sub">named.service</p></article>
+<article class="card"><p class="label">DNS UDP / 53</p><div class="metric" id="udp">—</div><p class="sub">Listening status</p></article>
+<article class="card"><p class="label">DNS TCP / 53</p><div class="metric" id="tcp">—</div><p class="sub">Listening status</p></article>
+<article class="card"><p class="label">UNIQUE CLIENTS</p><div class="metric" id="clients-count">—</div><p class="sub" id="client-window">Observed clients</p></article>
+<article class="card"><p class="label">LOGGED QUERIES</p><div class="metric" id="total">—</div><p class="sub">Parsed from current query log</p></article>
+<article class="card"><p class="label">QUERY RATE</p><div class="metric" id="qps">—</div><p class="sub">Queries per second</p></article></section>
+<section class="panel"><h2>DNS statistics</h2><p class="muted">Values parsed from BIND statistics file</p><div class="details" id="stats"></div></section>
+<section class="panel"><h2>Query types</h2><div class="table-wrap"><table><thead><tr><th>Record type</th><th>Queries</th></tr></thead><tbody id="types"></tbody></table></div></section>
+<section class="panel"><h2>DNS clients</h2><p class="muted">Top client IPs in the configured observation window</p><div class="table-wrap"><table><thead><tr><th>Client IP</th><th>Queries</th></tr></thead><tbody id="clients"></tbody></table></div><p class="note">This is based on retained query log entries, not a permanent historical client registry.</p></section>
+<section class="panel"><h2>Collection status</h2><ul id="errors" class="errors"></ul></section><footer>DNS Monitor · Auto refresh every 5 seconds</footer></main><script src="/app.js"></script></body></html>

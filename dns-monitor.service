@@ -1,0 +1,20 @@
+[Unit]
+Description=BIND DNS Monitoring Web Dashboard
+After=network.target named.service
+Wants=named.service
+
+[Service]
+Type=simple
+User=root
+Group=root
+WorkingDirectory=/opt/dns-monitor
+ExecStart=/usr/bin/python3 /opt/dns-monitor/app.py
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=full
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
